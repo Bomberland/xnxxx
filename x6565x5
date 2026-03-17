@@ -1,0 +1,1167 @@
+brainrotname = {
+    "Crostina Gelifio",
+    "Cupit1ron Consoletron",
+    "Din Din Vau2ltero"
+}
+
+brainrotnameRE = {
+    "Anububu",
+    "Meta Technetta",
+    "Doomini Tiktookini",
+    "Magmew"
+}
+
+brainrotnameREX2 = {
+    "Crostina Gelifio"
+}
+
+repeat wait() until game:IsLoaded() and game:GetService("ReplicatedStorage"):FindFirstChild("Client")
+wait(5)
+setfpscap(30)
+
+print("EXTREME FARM MODE AUTO ENABLED")
+
+ClientGlobals = require(game:GetService("ReplicatedStorage").Client.Modules.ClientGlobals)
+EconomyMath = require(game:GetService("ReplicatedStorage").Shared.utils.EconomyMath)
+Player = {}
+
+function Player:WalkToHI(target, height, forceTP)
+    height = height or 5
+
+    local player = game.Players.LocalPlayer
+    local char = player.Character
+    if not char then return false end
+
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return false end
+
+    local targetPos
+    if typeof(target) == "Instance" then
+        targetPos = target:IsA("Model") and target:GetPivot().Position or target.Position
+    elseif typeof(target) == "Vector3" then
+        targetPos = target
+    elseif typeof(target) == "CFrame" then
+        targetPos = target.Position
+    else
+        return false
+    end
+
+    -- cancel walk เก่า
+    if self.WalkConnection then
+        self.WalkConnection:Disconnect()
+        self.WalkConnection = nil
+    end
+    self._isWalking = false
+
+    -- FORCE TP (cancel everything)
+    if forceTP then
+        root.CFrame = CFrame.new(targetPos)
+        return true
+    end
+
+    if self._isWalking then return false end
+    self._isWalking = true
+
+    local underY = -1
+    local maxSpeed = 1400
+    local minSpeed = 1000
+    local tpDistance = 100
+
+    self.WalkConnection = game:GetService("RunService").Heartbeat:Connect(function(dt)
+        if not root.Parent then
+            self.WalkConnection:Disconnect()
+            self._isWalking = false
+            return
+        end
+
+        local current = Vector3.new(root.Position.X, underY, root.Position.Z)
+        local targetFlat = Vector3.new(targetPos.X, underY, targetPos.Z)
+
+        local direction = targetFlat - current
+        local distance = direction.Magnitude
+
+        if distance <= tpDistance then
+            root.CFrame = CFrame.new(targetFlat)
+
+            self.WalkConnection:Disconnect()
+            self._isWalking = false
+            return
+        end
+
+        if distance > 0 then
+            local speed
+            if ClientGlobals.PlayerData.Data.Gamepasses.SUPER_SPEED_BOOST == true then
+                speed = 2500
+            else
+                speed = 1400
+            end
+            local step = math.min(speed * dt, 80)
+            root.CFrame = CFrame.new(current + direction.Unit * step)
+        end
+    end)
+
+    return true
+end
+
+ _G.NoClip = true
+local NoclipNotDup = tostring(math.random(10000000,99999999))
+local shp = sethiddenproperty or set_hidden_property or set_hidden_prop or sethiddenprop
+spawn(function()
+    game:GetService("RunService").Stepped:Connect(function()
+        local HumNoid = game.Players.LocalPlayer.Character:WaitForChild("Humanoid")
+        local HumNoidRoot = game.Players.LocalPlayer.Character.PrimaryPart
+        
+        if _G.NoClip then
+            if HumNoid:GetState() == Enum.HumanoidStateType.Seated or HumNoid.Health <= 0 then
+                HumNoid.Jump = true
+                HumNoid.Sit = false
+                if HumNoidRoot:FindFirstChild("NoClip"..NoclipNotDup) then
+                    HumNoidRoot:FindFirstChild("NoClip"..NoclipNotDup):Destroy()
+                end
+            end
+            if HumNoid.Sit == false and HumNoid.Health > 0 then
+                for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+                    if v:IsA("BasePart") then
+                        v.CanCollide = false
+                    end
+                end
+            else
+                HumNoid.Sit = false
+            end
+            HumNoid:ChangeState(Enum.HumanoidStateType.Physics)
+            if not HumNoidRoot:FindFirstChild("NoClip"..NoclipNotDup) and HumNoid.Sit == false then
+                local bv = Instance.new("BodyVelocity")
+                bv.Parent = HumNoidRoot
+                bv.Name = "NoClip"..NoclipNotDup
+                bv.MaxForce = Vector3.new(math.huge,math.huge,math.huge)
+                bv.Velocity = Vector3.new(0,0,0)
+            end
+        else
+            HumNoid.PlatformStand = false
+            if HumNoidRoot:FindFirstChild("NoClip"..NoclipNotDup) then
+                HumNoidRoot:FindFirstChild("NoClip"..NoclipNotDup):Destroy()
+            end
+        end
+    end)
+end)
+
+
+function CheckCarry()
+    count = 0
+    for i,v in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
+        if v.Name == "RenderedBrainrot" then
+            count = count + 1
+        end
+    end
+
+    return count
+end
+
+
+function Get_Number(Names , Mutations)
+	if typeof(Names) == "table" then
+		Names = Names
+	else
+		Names = nil	
+	end
+
+	BrainrotName = Names or _G.Names or {
+		"Draculini Meowlini",
+		"Burgerini Bearini"
+	}
+
+	buffs = Mutations or _G.Mutations or {
+		"Money",
+		"Doom",
+		"UFO",
+		"Candy",
+		"Emerald",
+	}
+
+	local TradeGuid = {}
+	--table.foreach(BrainrotName , print)
+	-- table.foreach(buffs , print)
+	for i, v in pairs(ClientGlobals.PlayerData.Data.Inventory) do
+		if v.name and v.sub then
+			if table.find(BrainrotName, v.name) and table.find(buffs, v.sub.mutation) then
+				if v.name == "LuckyBlock" and not (v.sub.luckyBlockType and v.sub.luckyBlockType == "Infinity") then
+
+                else
+					table.insert(TradeGuid, i)
+				end
+			end
+		end
+	end
+	return #TradeGuid
+end
+function GetBestScalePet()
+    --
+    dist = -math.huge
+    pet = {"no" , "no"}
+    for i,v in pairs(ClientGlobals.PlayerData.Data.Inventory) do
+        if v.sub and v.sub.scale and v.name == "Crostina Gelifio" then
+            if dist < v.sub.scale then
+                dist = v.sub.scale
+                pet = {i,v}
+            end
+        end
+    end
+
+    return pet
+end
+
+task.spawn(function()
+getgenv().HorstConfig = {
+    ["EnableLog"] = true, -- ปรับเป็น true ถ้าอยากให้มันเช็คของ 
+    ["Whitescreen"] = false,
+    ["EnableAddFriends"] = false, -- แอดเพื่อนให้เอง ทุกๆ 1นาที
+    ["LockFps"] = {
+        ["EnableLockFps"] = false,
+        ["LockFpsAmount"] = 30 
+    }
+}
+loadstring(game:HttpGet("https://raw.githubusercontent.com/HorstSpaceX/last_update/main/on_loaded.lua"))()
+end)
+
+-- ReservedServer
+ 
+spawn(function()
+    pcall(function()
+        while wait(1) do
+            SERVER = game:GetService("RobloxReplicatedStorage").GetServerType:InvokeServer()
+ 
+            if SERVER == "StandardServer" then
+                game:Shutdown()
+                return
+            end
+            if SERVER ~= "ReservedServer" then
+                game:GetService("ReplicatedStorage").Shared.Remotes.Networking["RE/Misc/RejoinServer"]:FireServer()
+            end
+        end
+    end)
+end)
+
+--
+
+print("HERE")
+local vu = game:GetService("VirtualUser")
+game:GetService("Players").LocalPlayer.Idled:connect(function()
+vu:Button2Down(Vector2.new(0,0),workspace.CurrentCamera.CFrame)
+wait(1)
+vu:Button2Up(Vector2.new(0,0),workspace.CurrentCamera.CFrame)
+end)
+
+setmetatable(Player, {
+    __index = function(self, key)
+        return ClientGlobals.PlayerData.Data[key]
+    end
+})
+
+function Player:WalkTo(target, height, speed, forcewalk)
+    height = height or -3.5
+    speed = ClientGlobals.PlayerData.Data.CurrentSpeed * 1.5
+
+    if self._isWalking then
+        if not forcewalk then
+            return false
+        end
+
+        if self.WalkConnection then
+            self.WalkConnection:Disconnect()
+            self.WalkConnection = nil
+        end
+        self._isWalking = false
+    end
+
+    self._isWalking = true
+
+    local player = game.Players.LocalPlayer
+    local char = player.Character
+    if not char then
+        self._isWalking = false
+        return false
+    end
+
+    local humanoid = char:FindFirstChildOfClass("Humanoid")
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not humanoid or not root then
+        self._isWalking = false
+        return false
+    end
+
+    humanoid:Move(Vector3.zero)
+    humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+    humanoid.AutoRotate = false
+
+    pcall(function()
+        humanoid:SetStateEnabled(Enum.HumanoidStateType.Running, false)
+        humanoid:SetStateEnabled(Enum.HumanoidStateType.RunningNoPhysics, false)
+        humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+    end)
+
+    local targetCF
+    if typeof(target) == "Instance" then
+        targetCF = target:IsA("Model") and target:GetPivot() or target.CFrame
+    elseif typeof(target) == "Vector3" then
+        targetCF = CFrame.new(target)
+    elseif typeof(target) == "CFrame" then
+        targetCF = target
+    else
+        self._isWalking = false
+        return false
+    end
+
+    local lockedTarget = targetCF.Position
+    local elevatedY = 5
+
+    local function StopWalk()
+        root.CFrame = CFrame.new(
+            lockedTarget.X,
+            lockedTarget.Y,
+            lockedTarget.Z
+        )
+
+        root.AssemblyLinearVelocity = Vector3.zero
+        root.AssemblyAngularVelocity = Vector3.zero
+
+        humanoid:Move(Vector3.zero)
+        humanoid.AutoRotate = true
+        humanoid:ChangeState(Enum.HumanoidStateType.Running)
+
+        pcall(function()
+            humanoid:SetStateEnabled(Enum.HumanoidStateType.Running, true)
+            humanoid:SetStateEnabled(Enum.HumanoidStateType.RunningNoPhysics, true)
+            humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, true)
+        end)
+
+        if self.WalkConnection then
+            self.WalkConnection:Disconnect()
+            self.WalkConnection = nil
+        end
+
+        self._isWalking = false
+    end
+
+    if (root.Position - lockedTarget).Magnitude < 15 then
+        StopWalk()
+        return true
+    end
+
+    self.WalkConnection = game:GetService("RunService").Heartbeat:Connect(function(dt)
+        if not root or not root.Parent then
+            StopWalk()
+            return
+        end
+
+        humanoid:Move(Vector3.zero)
+        humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+
+        local pos = root.Position
+        local currentFlat = Vector3.new(pos.X, elevatedY, pos.Z)
+        local targetFlat = Vector3.new(lockedTarget.X, elevatedY, lockedTarget.Z)
+
+        local dist = (targetFlat - currentFlat).Magnitude
+        local step = speed * dt
+
+        if dist <= 10 then
+            StopWalk()
+            return
+        end
+
+        local alpha = math.min(step / dist, 1)
+        local newPos = currentFlat:Lerp(targetFlat, alpha)
+
+        root.CFrame = CFrame.new(
+            newPos.X,
+            elevatedY + height,
+            newPos.Z
+        )
+    end)
+
+    return true
+end
+
+
+function GetMap(Map)
+    if workspace:FindFirstChild("MoneyMap_SharedInstances") then
+        Map = workspace.MoneyMap_SharedInstances.Gaps
+    elseif workspace:FindFirstChild("MarsMap_SharedInstances") then
+        Map = workspace.MarsMap_SharedInstances.Gaps
+    elseif workspace:FindFirstChild("DefaultMap_SharedInstances") then
+        Map = workspace.DefaultMap_SharedInstances.Gaps
+    elseif workspace:FindFirstChild("ArcadeMap_SharedInstances") then
+        Map = workspace.ArcadeMap_SharedInstances.Gaps
+    elseif workspace:FindFirstChild("ValentinesMap_SharedInstances") then
+        Map = workspace.ValentinesMap_SharedInstances.Gaps
+    elseif workspace:FindFirstChild("DoomMap_SharedInstances") then
+        Map = workspace.DoomMap_SharedInstances.Gaps
+    elseif workspace:FindFirstChild("FireAndIceMap_SharedInstances") then
+        Map = workspace.FireAndIceMap_SharedInstances.Gaps
+    elseif workspace:FindFirstChild("RadioactiveMap_SharedInstances") then
+        Map = workspace.RadioactiveMap_SharedInstances.Gaps
+        elseif workspace:FindFirstChild("PhantomMap_SharedInstances") then
+        Map = workspace.PhantomMap_SharedInstances.Gaps
+    end
+    return Map
+end
+
+Gaps = {}
+Map = GetMap()
+for i,v in pairs(Map:GetChildren()) do
+    Gaps[v.Name] = v.Mud.Position
+end
+
+CalWaveGaps = {
+    {
+        Wave1 = {
+            GapName = "Line",
+            GapPos = 133.76380920410156
+        },
+        Wave2 = {
+            GapName = "Gap1",
+            GapPos = 203.0371551513672
+        },
+    }
+}
+
+for i = 2,9 do
+
+    if Gaps["Gap"..tostring(i-1)] and Gaps["Gap"..tostring(i)] then
+    table.insert(CalWaveGaps , {
+        Wave1 = {
+            GapName = "Gap"..tostring(i-1),
+            GapPos = Gaps["Gap"..tostring(i-1)].X
+        },
+        Wave2 = {
+            GapName = "Gap"..tostring(i),
+            GapPos = Gaps["Gap"..tostring(i)].X
+        },
+    })
+end
+
+end
+
+function IsWaveBetweenGap(Gap,WavePos)
+    for i,v in pairs(CalWaveGaps) do
+        if i == Gap then
+            if (WavePos > v.Wave1.GapPos - 10 and WavePos < v.Wave2.GapPos + 10) then
+                return true
+            end
+        -- .Wave1 , .Wave2
+        end
+    end
+    return false
+end
+
+function GetIsWaveNow()
+    Tsunamis = {}
+    for i,v in pairs(workspace.ActiveTsunamis:GetChildren()) do
+        if v.ClassName ~= "Folder" then
+        for i = 1,9 do
+            if IsWaveBetweenGap(i ,v.WorldPivot.Position.X) then
+                table.insert(Tsunamis , i)
+            end
+        end
+    end
+
+    end
+
+    return Tsunamis
+end
+
+function GetMyGapNow()
+    Map = GetMap()
+    local dist = math.huge
+    for i,v in pairs(Map:GetChildren()) do
+        if v:FindFirstChild("Mud") then
+            local d = (v.Mud.Position - game.Players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
+            if d < dist and (game.Players.LocalPlayer.Character.HumanoidRootPart.Position.X >= Map:FindFirstChild("Gap"..tostring(v.Name:sub(4))).Mud.Position.X - 10 or v.Name == "Gap1") then
+                dist = d
+                Gap = tonumber(v.Name:sub(4))
+            end
+        end
+    end
+    return Gap or nil
+end
+
+function GetGapBrainrot(brainrot)
+    Map = GetMap()
+local dist = math.huge
+    for i,v in pairs(Map:GetChildren()) do
+        if v:FindFirstChild("Mud") then
+            local d = (v.Mud.Position - brainrot.Root.Position).Magnitude
+            if d < dist and brainrot.Root.Position.X >= Map:FindFirstChild("Gap"..tostring(v.Name:sub(4))).Mud.Position.X - 10 then
+                dist = d
+                Gap = tonumber(v.Name:sub(4))
+            end
+        end
+    end
+    
+    return Gap or nil
+end
+
+
+function SafetyFirst()
+    Tsunami = GetIsWaveNow()
+    Map = GetMap()
+    MyGap = GetMyGapNow() or 1
+    if table.find(Tsunami , MyGap + 1) and not table.find(Tsunami , MyGap) and game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame.Y > 0 then
+        
+        GapPath = Map:FindFirstChild("Gap"..tostring(MyGap)) and Map:FindFirstChild("Gap"..tostring(MyGap)).Mud or CFrame.new(133 ,3,20)
+        Player:WalkTo(GapPath , 2 , Player.CurrentSpeed * 2.1 , true)
+        return true
+    end
+    return false
+end
+function CheckCarry()
+    count = 0
+    for i,v in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
+        if v.Name == "RenderedBrainrot" then
+            count = count + 1
+        end
+    end
+
+    return count
+end
+
+
+
+function CheckIsMaxCarry()
+    count = 0
+    for i,v in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
+        if v.Name == "RenderedBrainrot" then
+            count = count + 1
+        end
+    end
+
+    if count >= Player.MaxCarry then
+        return true
+    end
+    return false
+end
+
+function EquipBrainrotWITHUUID(nameOrList)
+    local backpack = game.Players.LocalPlayer:WaitForChild("Backpack")
+    local humanoid = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if not humanoid then return false end
+
+    for _, tool in pairs(backpack:GetChildren()) do
+        local bname = tool.Name
+        if bname then
+            if typeof(nameOrList) == "string" then
+                if bname == nameOrList then
+                    humanoid:EquipTool(tool)
+                    return true
+                end
+
+            elseif typeof(nameOrList) == "table" then
+                if table.find(nameOrList, bname) then
+                    humanoid:EquipTool(tool)
+                    return true
+                end
+            end
+        end
+    end
+
+    return false
+end
+
+RarityPriority = {
+    ["Gold"] = 10,
+    ["Emerald"] = 9,
+    ["Blood"] = 8,
+    ["UFO"] = 7,
+    ["Money"] = 6,
+}
+function EquipLowerLevelBrainrot(brainrotname)
+    noobiest = GetBestScalePet()[1]
+    if noobiest then
+        EquipBrainrotWITHUUID(noobiest)
+    end
+end
+
+local function ClickUI(obj)
+    if not obj then return false end
+    pcall(function()
+        obj:Activate()
+    end)
+    if obj.MouseButton1Click then
+        for _,v in pairs(getconnections(obj.MouseButton1Click)) do
+            v:Fire()
+        end
+    end
+    if obj.Activated then
+        for _,v in pairs(getconnections(obj.Activated)) do
+            v:Fire()
+        end
+    end
+    return true
+end
+
+function EquipBrainrot(nameOrList)
+    EquipLowerLevelBrainrot(nameOrList)
+    return false
+end
+
+function checkhave2()
+    count = 0
+    for i,v in pairs(ClientGlobals.PlayerData.Data.Inventory) do
+        if v.sub and v.sub.level and v.sub.level < 250 then
+            count = count + 1
+        end
+    end
+
+    if count >= 2 then
+        return true
+    end
+    return false
+end
+
+function NotMaxLevelBrainrot()
+    for i,v in pairs(ClientGlobals.PlayerData.Data.Inventory) do
+        Rarity = EconomyMath.GetBrainrotRarity(v.name)
+        if v.sub and v.sub.level and Rarity == "Divine" and v.sub.level < 200 and checkhave2() then
+            v["UUID"] = tostring(i)
+            return v
+        end
+    end
+    return false
+end
+
+
+--
+local function ParseFirstShortNumber(str)
+    str = tostring(str)
+    local first = str:match("([%$%d%.]+%s*%a+)")
+    if not first then
+        first = str:match("([%d%.]+%s*%a+)")
+    end
+    if not first then
+        return nil
+    end
+
+    -- แยกเลขกับหน่วย
+    local num, suffix = first:match("([%d%.]+)%s*(%a+)")
+    num = tonumber(num)
+    suffix = (suffix or ""):lower()
+
+    if not num then
+        return nil
+    end
+
+    local multipliers = {
+        k  = 1e3,
+        m  = 1e6,
+        b  = 1e9,
+        t  = 1e12,
+        qa = 1e15,
+        qi = 1e18,
+        sx = 1e21,
+        sp = 1e24,
+        oc = 1e27,
+        no = 1e30,
+        dc = 1e33
+    }
+
+    local mult = multipliers[suffix] or 1
+    return math.floor(num * mult + 0.5)
+end
+
+function CHECKHAVECCC()
+    C = 0
+    for i,v in pairs(game.Players.LocalPlayer.Backpack:GetChildren()) do
+        if v:GetAttribute("DisplayName") and v:GetAttribute("DisplayName"):find("Celestial Block") then
+            C = C + 1
+        end
+    end
+    return C
+end
+
+function CheckInventory()
+    local char = game:GetService("Players").LocalPlayer.Character or game:GetService("Players").LocalPlayer.CharacterAdded:Wait()
+    local humanoid = char:WaitForChild("Humanoid")
+    for i,v in pairs(game:GetService("Players").LocalPlayer.Backpack:GetChildren()) do
+        if v:GetAttribute("DisplayName") and (string.find(v:GetAttribute("DisplayName"), "Candy") or string.find(v:GetAttribute("DisplayName"), "Secret") or string.find(v:GetAttribute("DisplayName"), "Divine")) and not v:GetAttribute("BrainrotName") and not v:GetAttribute("GearType") then
+            humanoid:EquipTool(v)
+            print("Equipped:", v.Name)
+            return true
+        end
+    end
+end
+
+function CheckLock()
+    for i,v in pairs(game:GetService("Players").LocalPlayer.Backpack:GetChildren()) do
+        if v:GetAttribute("Locked") == true then
+			print("มีของโดนล็อคกุญแจ")
+            local args = {
+                v.Name,
+                false
+            }
+            game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Remotes"):WaitForChild("Networking"):WaitForChild("RE/Inventory/LockItem"):FireServer(unpack(args))
+            return true
+        end
+    end
+end
+
+function CheckInventory__RE()
+    local char = game:GetService("Players").LocalPlayer.Character or game:GetService("Players").LocalPlayer.CharacterAdded:Wait()
+    local humanoid = char:WaitForChild("Humanoid")
+
+    for _, v in pairs(game:GetService("Players").LocalPlayer.Backpack:GetChildren()) do
+        if v:IsA("Tool") then
+            local name = v:GetAttribute("BrainrotName")
+
+            -- ต้องมี Attribute ก่อน
+            if name then
+                -- และต้องไม่อยู่ในลิสต์
+                if not table.find(brainrotnameRE, name) then
+                    humanoid:EquipTool(v)
+                    print("Equipped:", v.Name)
+                    game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("SellTool"):InvokeServer()
+                    return true
+                elseif table.find(brainrotnameREX2, name) then
+                    if string.find(v:GetAttribute("DisplayName"), "Emerald") or string.find(v:GetAttribute("DisplayName"), "UFO") then
+                        humanoid:EquipTool(v)
+                        print("Equipped:", v.Name)
+                        game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("SellTool"):InvokeServer()
+                        return true
+                    end
+                end
+            end
+        end
+    end
+end
+
+local MutationRank = {
+    ["None"] = 0,
+    ["Emerald"] = 1,
+    ["Gold"] = 2,
+    ["Blood"] = 3,
+    ["Doom"] = 4,
+    ["Electric"] = 5,
+    ["UFO"] = 6,
+    ["Radioactive"] = 7,
+    ["Money"] = 8,
+    ["Candy"] = 9,
+    ["Gamer"] = 10,
+    ["Diamond"] = 11,
+    ["Admin"] = 12,
+    ["Hacker"] = 13,
+    ["Lucky"] = 14,
+}
+
+--
+function GetBaseId()
+    --
+    for i,v in pairs(workspace.Bases:GetChildren()) do
+        if v:GetAttribute("Holder") and v:GetAttribute("Holder") == game.Players.LocalPlayer.UserId then
+            return v.Name
+        end
+    end
+
+    return nil
+    --
+end
+
+function GetBrainrotLL()
+    for i,v in pairs(ClientGlobals.PlayerData.Data.Inventory) do
+        if v.name == "Crostina Gelifio" and v.sub.level and v.sub.level < 199 then
+            return {i,v}
+        end
+    end
+    return nil
+end
+
+function GetNearestFloor(part)
+    dist = math.huge
+    near = nil
+    for i,v in pairs(workspace.MoneyMap_SharedInstances.Floors:GetChildren()) do
+        if part.Position and (part.Position - v.Position).Magnitude < dist then
+            dist = (part.Position - v.Position).Magnitude
+            near = v
+        end
+    end
+    return near
+end
+
+task.spawn(function()
+	while task.wait() do
+		pcall(function()
+			if _G.CollectLoop then
+				for i,v in pairs(workspace.PhantomOrbParts:GetDescendants()) do
+					if v:FindFirstChild("Hitbox") then
+						game.Players.LocalPlayer.Character.HumanoidRootPart.Size = Vector3.new(200,game.Players.LocalPlayer.Character.HumanoidRootPart.Size.Y,game.Players.LocalPlayer.Character.HumanoidRootPart.Size.Z)
+						v.Hitbox.Size = Vector3.new(200,200,200)
+
+						firetouchinterest(game.Players.LocalPlayer.Character.HumanoidRootPart , v.Hitbox , 0)
+						task.wait()
+						firetouchinterest(game.Players.LocalPlayer.Character.HumanoidRootPart , v.Hitbox , 1)
+					end
+				end
+			end
+		end)
+	end
+end)
+
+_G.AutoDupe = true
+while _G.AutoDupe do task.wait()
+    a,b = pcall(function()
+        Map = GetMap()
+        Carry = CheckCarry()
+        MyGap = GetMyGapNow()
+        Tsunami = GetIsWaveNow()
+        BrainrotCheck = NotMaxLevelBrainrot()	
+
+        -- local eventDebris = workspace:FindFirstChild("Debris")
+        -- if eventDebris and eventDebris:FindFirstChild("AcidRainClouds") and workspace.Debris.AcidRainClouds:FindFirstChild("Cloud_Mesh", true) then
+        --     print("HAVE -- AcidRainClouds ")
+        --     x = Player:WalkToHI(workspace.Debris.AcidRainClouds:FindFirstChild("Cloud_Mesh").CFrame * CFrame.new(0,-70,20))
+        --         for i,v in pairs(game:GetService("Players").LocalPlayer.Backpack:GetChildren()) do
+        --             if v:GetAttribute("LuckyBlockType") == "Infinity" and v:FindFirstChild("LuckyBlockRig") and v:FindFirstChild("LuckyBlockRig"):GetAttribute("Mutation") and v:FindFirstChild("LuckyBlockRig"):GetAttribute("Mutation") == "None" then
+        --                 print(v.Name)
+        --                 if not game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool") then
+        --                     game.Players.LocalPlayer.Character.Humanoid:EquipTool(v)
+        --                 end
+        --             end
+        --             for i,v in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
+        --                 if v:IsA("Tool") then
+        --                     if (v:FindFirstChild("LuckyBlockRig") and v:FindFirstChild("LuckyBlockRig"):GetAttribute("Mutation") and v:FindFirstChild("LuckyBlockRig"):GetAttribute("Mutation") ~= "None") or not v:FindFirstChild("LuckyBlockRig") then
+        --                         print("1")
+        --                         game.Players.LocalPlayer.Character.Humanoid:UnequipTools()
+        --                     end
+        --                 end
+        --             end
+        --         end
+        --     return
+        -- end
+        
+        local eventParts = workspace:FindFirstChild("EventParts")
+		if eventParts and eventParts:FindFirstChild("Storm") and workspace.EventParts.Storm:FindFirstChild("Cloud_Mesh", true) then
+            print("HAVE -- Storm")
+            STOME = GetNearestFloor(workspace.EventParts.Storm:FindFirstChild("Cloud_Mesh"))
+            print(STOME)
+			x = Player:WalkToHI(STOME.CFrame * CFrame.new(0,-5,0))
+                for i,v in pairs(game:GetService("Players").LocalPlayer.Backpack:GetChildren()) do
+                    if v:GetAttribute("LuckyBlockType") == "Celestial" and v:FindFirstChild("LuckyBlockRig") and v:FindFirstChild("LuckyBlockRig"):GetAttribute("Mutation") and v:FindFirstChild("LuckyBlockRig"):GetAttribute("Mutation") == "None" then
+                        print(v.Name)
+                        if not game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool") then
+                            game.Players.LocalPlayer.Character.Humanoid:EquipTool(v)
+                        end
+                    end
+                    for i,v in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
+                        if v:IsA("Tool") then
+                            if not v:GetAttribute("LuckyBlockType") == "Celestial" then
+                                print("1")
+                                game.Players.LocalPlayer.Character.Humanoid:UnequipTools()
+                            end
+                        end
+                    end
+                end
+			return
+		end
+
+        if CheckLock() then
+			print("เคลียร์กุญแจ")
+		    return
+        end
+        
+        if CheckInventory__RE() then
+			print("Here")
+		    return
+        end
+
+        if CheckInventory() then
+			print("Here-- ไอสัสขยะ")
+			if game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool"):GetAttribute("DisplayName") then
+                local args = {
+                    game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
+                }
+                game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Remotes"):WaitForChild("Networking"):WaitForChild("RE/LuckyBlocks/OpenLuckyBlockTool"):FireServer(unpack(args))
+                return
+            end
+        end
+
+        if Player.MaxCarry < 6  then
+            game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("UpgradeCarry"):InvokeServer()
+            return
+        end
+
+        if workspace:FindFirstChild("PhantomMap_SharedInstances") then
+            _G.CollectLoop = true
+
+            _G.Prompt = nil
+            for i,v in ipairs(workspace.PhantomMap.GhostCannon:GetChildren()) do
+                if v:FindFirstChild("Prompts") and v.Prompts:FindFirstChild("ProximityPrompt") then
+                    _G.Prompt = v.Prompts.ProximityPrompt
+                    break
+                end
+            end
+
+            if ClientGlobals.PlayerData.Data.SpecialCurrency.PhantomOrb >= 60 then
+                repeat task.wait()
+                    task.spawn(function()
+                        _G.Prompt = nil
+                        for i,v in ipairs(workspace.PhantomMap.GhostCannon:GetChildren()) do
+                            if v:FindFirstChild("Prompts") and v.Prompts:FindFirstChild("ProximityPrompt") then
+                                _G.Prompt = v.Prompts.ProximityPrompt
+                                break
+                            end
+                        end
+                    end)
+
+                    -- if not _G.DieOnce then
+                    --     if game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
+                    --         _G.DieOnce = true
+                    --         game.Players.LocalPlayer.Character.Humanoid.Health = 0
+                    --         repeat task.wait() until game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                    --     end
+                    -- end
+
+                    if game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and workspace.PhantomMap.GhostCannon.DutchmelloVelerino.Model:FindFirstChild("Main") then
+                        task.spawn(function()
+                            Player:WalkToHI(CFrame.new(447, 180, 344) , nil , true)
+                            fireproximityprompt(_G.Prompt)
+                        end)
+                    end
+
+                until not game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") or ClientGlobals.PlayerData.Data.SpecialCurrency.PhantomOrb < 100
+
+                _G.DieOnce = false
+            else
+                print("เก็บ Orb")
+                for _,v in ipairs(workspace.PhantomOrbParts:GetChildren()) do
+                    if v.Name == "PhantomOrb3" or v.Name == "PhantomOrb2" then
+                        local part = v:FindFirstChild("Hitbox") or v:FindFirstChild("Part")
+                        if part then
+                            WalkTo = Player:WalkToHI(part.CFrame)
+                            task.wait(.1)
+
+                            if ClientGlobals.PlayerData.Data.SpecialCurrency.PhantomOrb >= 60 then
+                                repeat task.wait()
+                                task.spawn(function()
+                                    _G.Prompt = nil
+                                    for i,v in ipairs(workspace.PhantomMap.GhostCannon:GetChildren()) do
+                                        if v:FindFirstChild("Prompts") and v.Prompts:FindFirstChild("ProximityPrompt") then
+                                            _G.Prompt = v.Prompts.ProximityPrompt
+                                            break
+                                        end
+                                    end
+                                end)
+
+                                -- if not _G.DieOnce then
+                                --     if game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
+                                --         _G.DieOnce = true
+                                --         game.Players.LocalPlayer.Character.Humanoid.Health = 0
+                                --         repeat task.wait() until game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                                --     end
+                                -- end
+
+                                if game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and workspace.PhantomMap.GhostCannon.DutchmelloVelerino.Model:FindFirstChild("Main") then
+                                    task.spawn(function()
+                                        Player:WalkToHI(CFrame.new(447, 180, 344) , nil , true)
+                                        fireproximityprompt(_G.Prompt)
+                                    end)
+                                end
+
+                            until not game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") or ClientGlobals.PlayerData.Data.SpecialCurrency.PhantomOrb < 100
+                        end
+                        break
+
+                        
+                    end
+                    end
+                end
+            end
+            return
+        end
+
+		_G.CollectLoop = false
+
+        if workspace:FindFirstChild("FireAndIceMap") and workspace.FireAndIceMap:FindFirstChild("FireAndIceSacraficeMachine") then
+            if game:GetService("Players").LocalPlayer:GetAttribute("TowerTrialActive") then
+                game:GetService("ReplicatedStorage").Shared.Remotes.Networking["RE/Tower/TowerClaimConfirmed"]:FireServer()
+                if game:GetService("Players").LocalPlayer.Character and game:GetService("Players").LocalPlayer.Character:FindFirstChild("RenderedBrainrot") then
+                    game:GetService("ReplicatedStorage").RemoteEvents.DropBrainrot:FireServer()
+                end
+                return
+            end
+
+            if CheckIsMaxCarry() then
+                Player:WalkToHI(workspace.FireAndIceMap.FireAndIceSacraficeMachine.PrimaryPart.CFrame * CFrame.new(0,-10,0))
+                fireproximityprompt(workspace.FireAndIceMap.FireAndIceSacraficeMachine.Primary.Prompt.ProximityPrompt)
+                if game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild("ChoiceGui") and game:GetService("Players").LocalPlayer.PlayerGui.ChoiceGui.Choice.Visible  then
+                    ClickUI(game:GetService("Players").LocalPlayer.PlayerGui.ChoiceGui.Choice.Choices.Yes)
+                end
+                return
+            end
+
+            if game:GetService("Players").LocalPlayer:GetAttribute("FireAndIceTeam") == "Ice" then
+                for _, category in ipairs({"Celestial","Secret","Cosmic","Mythical"}) do
+                    if workspace:FindFirstChild("ActiveBrainrots") and workspace.ActiveBrainrots:FindFirstChild(category) then
+                        for _, v in ipairs(workspace.ActiveBrainrots[category]:GetChildren()) do
+                            if v.WorldPivot.Position.Z > 0 then
+                                local reached = Player:WalkToHI(v.Root.CFrame)
+                                if reached then
+                                    fireproximityprompt(v.Root.TakePrompt)
+                                end
+                                return
+                            end
+                        end
+                    end
+                end
+            elseif game:GetService("Players").LocalPlayer:GetAttribute("FireAndIceTeam") == "Fire" then
+                 for _, category in ipairs({"Celestial","Secret","Cosmic","Mythical"}) do
+                    if workspace:FindFirstChild("ActiveBrainrots") and workspace.ActiveBrainrots:FindFirstChild(category) then
+                        for _, v in ipairs(workspace.ActiveBrainrots[category]:GetChildren()) do
+                            if v.WorldPivot.Position.Z < 0 then
+                                local reached = Player:WalkToHI(v.Root.CFrame)
+                                if reached then
+                                    fireproximityprompt(v.Root.TakePrompt)
+                                end
+                                return
+                            end
+                        end
+                    end
+                end
+            end
+            return
+        end
+
+        if Map.Parent.Name == "DefaultMap_SharedInstances" then
+            if (workspace.ActiveLuckyBlocks:FindFirstChild("NaturalSpawnLuckyBlock_Celestial") or workspace.ActiveLuckyBlocks:FindFirstChild("EventSpawnLuckyBlock_Celestial") or CheckCarry() >= 1) and CHECKHAVECCC() < 5 and not (workspace.GameObjects.PlaceSpecific.root.Tower.Main.Billboard.BillboardGui.Frame.Info.InfoText.Text == "Start Trial?" or game.Players.LocalPlayer:GetAttribute("TowerTrialActive")) then
+                if CheckCarry() == 0 and (workspace.ActiveLuckyBlocks:FindFirstChild("NaturalSpawnLuckyBlock_Celestial") or workspace.ActiveLuckyBlocks:FindFirstChild("EventSpawnLuckyBlock_Celestial")) then
+                    LB = workspace.ActiveLuckyBlocks:FindFirstChild("NaturalSpawnLuckyBlock_Celestial") or workspace.ActiveLuckyBlocks:FindFirstChild("EventSpawnLuckyBlock_Celestial")
+                    x = Player:WalkToHI(LB.RootPart)
+                    if x then
+                        fireproximityprompt(LB.RootPart.ProximityPrompt)
+                    end
+                else
+                    Player:WalkToHI(CFrame.new(73, 13, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1))
+                end
+
+                return
+            end
+        end
+
+		if #workspace.ActiveBrainrots.Infinity:GetChildren() >= 1 or (CheckCarry() == 1 and EconomyMath.GetBrainrotRarity(game.Players.LocalPlayer.Character:FindFirstChild("RenderedBrainrot"):GetAttribute("BrainrotName")) == "Infinity")  then
+            print("INF")
+            SendInfinityWebhook()
+            if CheckCarry() == 1 then
+                 Player:WalkToHI(CFrame.new(73, 13, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1))
+            else
+                for i,v in pairs(workspace.ActiveBrainrots.Infinity:GetChildren()) do
+                    x = Player:WalkToHI(v.Root)
+                    if x then
+                        fireproximityprompt(v.Root.TakePrompt)
+                    end
+                    break
+                end
+            end
+			return
+		end
+
+        if Map.Parent.Name == "DefaultMap_SharedInstances" then
+            if workspace.GameObjects.PlaceSpecific.root.Tower.Main.Billboard.BillboardGui.Frame.Info.InfoText.Text == "Start Trial?" or game.Players.LocalPlayer:GetAttribute("TowerTrialActive") then
+                
+                print("GO TO!")
+                if workspace.GameObjects.PlaceSpecific.root.Tower.Main.Billboard.BillboardGui.Frame.Info.InfoText.Text == "Start Trial?" then
+                    print("GO TRAIL")
+                    if game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool") then
+                        game.Players.LocalPlayer.Character.Humanoid:UnequipTools()
+                    end
+                    x = Player:WalkToHI(workspace.GameObjects.PlaceSpecific.root.Tower.Main.CFrame * CFrame.new(0,-40,0))
+                    if x then
+                        fireproximityprompt(workspace.GameObjects.PlaceSpecific.root.Tower.Main.Prompt.ProximityPrompt)
+                        task.wait(.1)
+                    end
+                else
+                    Check_Time = game:GetService("Players").LocalPlayer.PlayerGui.TowerTrialHUD.TrialBar.Timer.Text:split(":")
+                    if tonumber(Check_Time[2]) < 5 and tonumber(Check_Time[1]) < 1 then
+                        game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Remotes"):WaitForChild("Networking"):WaitForChild("RE/Tower/TowerClaimConfirmed"):FireServer()
+                        if game.Players.LocalPlayer.Character:FindFirstChild("RenderedBrainrot") then
+                            game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("DropBrainrot"):FireServer()
+                        end
+                    end
+                    Check = game:GetService("Players").LocalPlayer.PlayerGui.TowerTrialHUD.TrialBar.Deposits.Text:split("/")
+                    print(Check[1] , Check[2])
+                    if tonumber(Check[1]) == tonumber(Check[2]) then
+                        game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Remotes"):WaitForChild("Networking"):WaitForChild("RE/Tower/TowerClaimConfirmed"):FireServer()
+                        if game.Players.LocalPlayer.Character:FindFirstChild("RenderedBrainrot") then
+                            game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("DropBrainrot"):FireServer()
+                        end
+                    end
+                    if game.Players.LocalPlayer:GetAttribute("TowerTrialActive") then
+                        if CheckCarry() == 0 then
+                            for i, v in pairs(workspace.ActiveBrainrots:GetChildren()) do
+                                if string.find(game:GetService("Players").LocalPlayer.PlayerGui.TowerTrialHUD.TrialBar.Requirement.Text, v.Name) then
+
+                                    children = v:GetChildren()
+                                    table.sort(children, function(a, b)
+                                        rankA = MutationRank[a:GetAttribute("Mutation")] or 0
+                                        rankB = MutationRank[b:GetAttribute("Mutation")] or 0
+                                        return rankA > rankB
+                                    end)
+
+                                    for ii, vv in pairs(children) do
+                                        x = Player:WalkToHI(vv.Root)
+                                        if x then
+                                            fireproximityprompt(vv.Root.TakePrompt)
+                                            task.wait(.1)
+                                        end
+                                        break
+                                    end
+                                end
+                            end
+                        else
+                            if not string.find(game:GetService("Players").LocalPlayer.PlayerGui.TowerTrialHUD.TrialBar.Requirement.Text, EconomyMath.GetBrainrotRarity(game.Players.LocalPlayer.Character:FindFirstChild("RenderedBrainrot"):GetAttribute("BrainrotName"))) then
+                                game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("DropBrainrot"):FireServer()
+                            end
+                            Player:WalkToHI(workspace.GameObjects.PlaceSpecific.root.Tower.Main.CFrame * CFrame.new(0,-40,0))
+                            if x then
+                                fireproximityprompt(workspace.GameObjects.PlaceSpecific.root.Tower.Main.Prompt.ProximityPrompt)
+                                task.wait(.1)
+                            end
+                        end
+                    end
+                end
+                return
+            end
+        end
+
+        if Map.Parent.Name == "DefaultMap_SharedInstances" then
+            local ID, Name
+            for _, v in pairs(workspace.Bases:GetChildren()) do
+                if v:GetAttribute("Holder") == game:GetService("Players").LocalPlayer.UserId then
+                    ID = tostring(v)
+                    Name = v.Name
+                    break
+                end
+            end
+            local base = workspace.Bases:FindFirstChild(Name)
+            if not base then return end
+            for floor = 1,1 do
+                local floorPart = base:FindFirstChild("Floor"..floor)
+                if floorPart then
+                    
+                    game.Players.LocalPlayer.Character:PivotTo(floorPart:GetPivot() * CFrame.new(0,5,0))
+                    task.wait(1)
+
+                    for i = 1,10 do
+                        game:GetService("ReplicatedStorage").Shared.Remotes.Networking["RF/PlotAction"]:InvokeServer(
+                            "Collect Money",
+                            ID,
+                            tostring(i)
+                        )
+                        task.wait()
+                    end
+
+                    task.wait(2)
+                end
+            end
+        end
+    end)
+    if b then
+
+        warn(b)
+    end
+end
